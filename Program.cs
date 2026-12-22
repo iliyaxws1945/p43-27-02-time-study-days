@@ -7,8 +7,16 @@ class Program
     //    Подсказка: d.DayOfWeek == DayOfWeek.Sunday; даты DateOnly сравниваются через == и <.
     static bool IsStudyDay(DateOnly d)
     {
-        // TODO: напишите решение здесь
-        return false;
+        if (d.DayOfWeek == DayOfWeek.Sunday)
+            return false;
+
+        foreach (DateOnly holiday in Holidays.Days)
+        {
+            if (holiday == d)
+                return false;
+        }
+
+        return true;
     }
 
     // 2) Описание дня: "дд.мм.гггг, <день недели>, <какой день>", где <какой день>:
@@ -18,8 +26,25 @@ class Program
     // Пример: "30.11.2026, пн, учебный день"
     static string Describe(DateOnly d)
     {
-        // TODO: напишите решение здесь
-        return "";
+        bool isHoliday = false;
+        foreach (DateOnly holiday in Holidays.Days)
+        {
+            if (holiday == d)
+            {
+                isHoliday = true;
+                break;
+            }
+        }
+
+        string status;
+        if (isHoliday)
+            status = "праздник";
+        else if (d.DayOfWeek == DayOfWeek.Sunday)
+            status = "выходной";
+        else
+            status = "учебный день";
+
+        return $"{d.ToString("dd.MM.yyyy")}, {DayNames[(int)d.DayOfWeek]}, {status}";
     }
 
     // 3) Дата через n учебных дней после start (сам start не считается, n >= 1).
@@ -27,16 +52,31 @@ class Program
     //    Подсказка: d.AddDays(1) — следующий день.
     static DateOnly AddStudyDays(DateOnly start, int n)
     {
-        // TODO: напишите решение здесь
-        return start;
+        DateOnly current = start;
+        int added = 0;
+        while (added < n)
+        {
+            current = current.AddDays(1);
+            if (IsStudyDay(current))
+                added++;
+        }
+        return current;
     }
 
     // 4) Сколько учебных дней с from по to, обе даты включительно. Если from позже to — 0.
     //    Пример: с 24.11.2026 по 30.11.2026 → 6.
     static int CountStudyDays(DateOnly from, DateOnly to)
     {
-        // TODO: напишите решение здесь
-        return 0;
+        if (from > to)
+            return 0;
+
+        int count = 0;
+        for (DateOnly d = from; d <= to; d = d.AddDays(1))
+        {
+            if (IsStudyDay(d))
+                count++;
+        }
+        return count;
     }
 
     static void Main(string[] args)
